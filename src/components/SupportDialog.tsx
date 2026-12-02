@@ -70,16 +70,21 @@ export function SupportDialog({
             <h3 className="text-sm font-semibold">Version</h3>
             <p className="text-sm text-muted-foreground">v{appVersion}</p>
             {version?.updateAvailable && (
-              <p className="text-sm">
+              <div className="space-y-1 text-sm">
                 <a
                   href={version.releaseUrl ?? undefined}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-primary hover:underline"
                 >
-                  {version.latest} is available
+                  Newer code ({version.latest}) is on acanady/jobsync
                 </a>
-              </p>
+                <p className="text-muted-foreground">
+                  To update, run <code>git pull</code> then{" "}
+                  <code>docker compose up -d --build</code> in your JobSync
+                  folder. Don&apos;t use upstream&apos;s deploy scripts.
+                </p>
+              </div>
             )}
           </div>
           <div className="space-y-2">
