@@ -6,6 +6,22 @@ function parseVersion(value: string): number[] | null {
   return core.split(".").map(Number);
 }
 
+/**
+ * True when the fork's newest commit is later than this build — the code
+ * running here is older than what `git pull` would fetch. An unknown build
+ * time or commit date never reports an update.
+ */
+export function isCommitNewerThanBuild(
+  commitDate: string | null | undefined,
+  builtAt: string | null | undefined,
+): boolean {
+  if (!commitDate || !builtAt) return false;
+  const commit = Date.parse(commitDate);
+  const built = Date.parse(builtAt);
+  if (Number.isNaN(commit) || Number.isNaN(built)) return false;
+  return commit > built;
+}
+
 export function isNewerVersion(latest: string, current: string): boolean {
   const a = parseVersion(latest);
   const b = parseVersion(current);

@@ -140,6 +140,8 @@ folder up to keep your jobs and resumes.
 
 Use these instead of `deploy.ps1` / `deploy.sh`: those scripts default to the
 `main` branch and upstream's prebuilt image.
+See [Staying on this fork](./README.md#staying-on-this-fork) for what keeps
+an update on this fork's code (and how to bring in upstream changes on purpose).
 
 ---
 
