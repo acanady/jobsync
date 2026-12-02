@@ -21,6 +21,7 @@ import AddExperience from "./AddExperience";
 import AddEducation from "./AddEducation";
 import AddCertification from "./AddCertification";
 import AddSkills from "./AddSkills";
+import AddProject from "./AddProject";
 
 interface AddResumeSectionProps {
   resume: Resume;
@@ -33,6 +34,7 @@ export interface AddResumeSectionRef {
   openEducationDialog: (s: ResumeSection) => void;
   openCertificationDialog: (s: ResumeSection) => void;
   openSkillsDialog: (s: ResumeSection) => void;
+  openProjectDialog: (s: ResumeSection) => void;
 }
 
 const AddResumeSection = forwardRef<AddResumeSectionRef, AddResumeSectionProps>(
@@ -44,6 +46,10 @@ const AddResumeSection = forwardRef<AddResumeSectionRef, AddResumeSectionProps>(
     const [certificationDialogOpen, setCertificationDialogOpen] =
       useState(false);
     const [skillsDialogOpen, setSkillsDialogOpen] = useState(false);
+    const [projectDialogOpen, setProjectDialogOpen] = useState(false);
+    const [projectToEdit, setProjectToEdit] = useState<ResumeSection | null>(
+      null,
+    );
     const [contactInfoToEdit, setContactInfoToEdit] =
       useState<ContactInfo | null>(null);
     const [summaryToEdit, setSummaryToEdit] = useState<ResumeSection | null>(
@@ -83,6 +89,10 @@ const AddResumeSection = forwardRef<AddResumeSectionRef, AddResumeSectionProps>(
         setSkillsDialogOpen(true);
         setSkillsToEdit({ ...skillsSection });
       },
+      openProjectDialog(projectSection: ResumeSection) {
+        setProjectDialogOpen(true);
+        setProjectToEdit({ ...projectSection });
+      },
     }));
     const summarySection = resume?.ResumeSections?.find(
       (section) => section.sectionType === SectionType.SUMMARY,
@@ -98,6 +108,9 @@ const AddResumeSection = forwardRef<AddResumeSectionRef, AddResumeSectionProps>(
     );
     const skillsSection = resume?.ResumeSections?.find(
       (section) => section.sectionType === SectionType.SKILLS,
+    );
+    const projectSection = resume?.ResumeSections?.find(
+      (section) => section.sectionType === SectionType.PROJECT,
     );
     const resetExperienceToEdit = () => {
       setExperienceToEdit(null);
@@ -127,6 +140,10 @@ const AddResumeSection = forwardRef<AddResumeSectionRef, AddResumeSectionProps>(
         resetCertificationToEdit();
       }
       setCertificationDialogOpen(true);
+    };
+    const openProjectDialog = () => {
+      setProjectToEdit(null);
+      setProjectDialogOpen(true);
     };
     const openSkillsDialog = () => {
       setSkillsToEdit(null);
@@ -184,6 +201,12 @@ const AddResumeSection = forwardRef<AddResumeSectionRef, AddResumeSectionProps>(
               </DropdownMenuItem>
               <DropdownMenuItem
                 className="cursor-pointer"
+                onClick={openProjectDialog}
+              >
+                Add Project
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className="cursor-pointer"
                 onClick={openCertificationDialog}
               >
                 Add Certification / License
@@ -223,6 +246,13 @@ const AddResumeSection = forwardRef<AddResumeSectionRef, AddResumeSectionProps>(
           dialogOpen={certificationDialogOpen}
           setDialogOpen={setCertificationDialogOpen}
           certificationToEdit={certificationToEdit!}
+        />
+        <AddProject
+          resumeId={resume?.id}
+          sectionId={projectSection?.id}
+          dialogOpen={projectDialogOpen}
+          setDialogOpen={setProjectDialogOpen}
+          projectToEdit={projectToEdit}
         />
         <AddSkills
           resumeId={resume?.id}
