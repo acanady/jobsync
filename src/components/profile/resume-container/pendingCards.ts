@@ -18,6 +18,7 @@ const SUPPORTED_KEYWORDS = [
   "certifications",
   "skill",
   "skills",
+  "project",
 ];
 
 export function filterUnrecognizedSections(sections: string[]): string[] {
@@ -85,6 +86,14 @@ export function buildPendingCards(
     cards.push({
       id: `certification-${i}`,
       card: { type: "certification", data: cert as any },
+    });
+  });
+
+  (data.projects ?? []).forEach((project, i) => {
+    if (!project || !project.name) return;
+    cards.push({
+      id: `project-${i}`,
+      card: { type: "project", data: project as any },
     });
   });
 

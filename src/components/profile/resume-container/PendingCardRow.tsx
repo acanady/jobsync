@@ -14,6 +14,7 @@ function cardSectionLabel(type: ImportCardPayload["type"]): string {
     education: "Education",
     certification: "Certification",
     skills: "Skills",
+    project: "Project",
   };
   return map[type] ?? type;
 }
@@ -100,6 +101,25 @@ function PendingCardDetail({ card }: { card: ImportCardPayload }) {
         <DetailRow label="Issued" value={d.issueDate} />
         <DetailRow label="Expires" value={d.expirationDate} />
         <DetailRow label="URL" value={d.credentialUrl} />
+      </div>
+    );
+  }
+
+  if (card.type === "project") {
+    const d = card.data;
+    const dates = [d.startDate, d.endDate].filter(Boolean).join(" – ");
+    return (
+      <div className="space-y-1 mt-1">
+        <DetailRow label="Name" value={d.name} />
+        <DetailRow label="Role" value={d.role} />
+        <DetailRow label="Tech" value={d.technologies} />
+        <DetailRow label="Link" value={d.url} />
+        {dates && <DetailRow label="Dates" value={dates} />}
+        {typeof d.description === "string" && d.description && (
+          <p className="text-xs text-foreground mt-1 whitespace-pre-wrap pl-[5.5rem]">
+            {d.description}
+          </p>
+        )}
       </div>
     );
   }
