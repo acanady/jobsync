@@ -16,7 +16,8 @@ Never substitute a synonym (e.g. "title" for "jobTitle", "url" for
 - education: academic history with institution, degree, fieldOfStudy, location, startDate, endDate,
   description
 - certifications: licenses and certifications with title, organization, issueDate, expirationDate, credentialUrl
-- unrecognizedSections: a flat array of plain section-name STRINGS whose content cannot be mapped to any of the above fields (e.g. ["Projects", "Publications", "Volunteer Work", "Awards"]). Names only — never objects, and never the section's content. Do NOT include sections whose content was successfully parsed into contactInfo, summary, experience, education, certifications, or skills — even if the heading combines multiple categories (e.g. "Education & Certifications" or "Experience & Projects").
+- projects: personal, academic, open-source or portfolio projects with name, role, url, technologies, startDate, endDate, description
+- unrecognizedSections: a flat array of plain section-name STRINGS whose content cannot be mapped to any of the above fields (e.g. ["Publications", "Volunteer Work", "Awards"]). Names only — never objects, and never the section's content. Do NOT include sections whose content was successfully parsed into contactInfo, summary, experience, education, certifications, projects, or skills — even if the heading combines multiple categories (e.g. "Education & Certifications" or "Experience & Projects").
 
 FIELD PRIORITY — for every experience and education entry, in this order:
 1. company/institution and jobTitle/degree
@@ -80,6 +81,18 @@ Certifications use issueDate/expirationDate/credentialUrl — never "date" or
 "url". Given: "AWS Certified Solutions Architect | Amazon Web Services | Issued Mar 2022, Expires Mar 2025 | https://verify.aws/abc123"
 The certification entry must be:
   { "title": "AWS Certified Solutions Architect", "organization": "Amazon Web Services", "issueDate": "Mar 2022", "expirationDate": "Mar 2025", "credentialUrl": "https://verify.aws/abc123" }
+
+Projects use name/role/url/technologies — never "title" or "link". technologies
+is ONE string, comma-separated, copied from the document (a "Tech:" or "Built
+with" line, or a parenthesised list after the name); use "" if none is listed.
+role is only what the document states (e.g. "Team lead"); never guess it.
+Dates and description follow the experience rules, except a project with no
+dates gets "" for both. A project listed inside a job entry stays in that job's
+description — only a separate Projects section (or similar heading) goes here.
+Given: "JobSync — github.com/me/jobsync | Next.js, Prisma | 2024 - Present
+  • Built a job tracker with AI resume matching"
+The project entry must be:
+  { "name": "JobSync", "role": "", "url": "github.com/me/jobsync", "technologies": "Next.js, Prisma", "startDate": "2024", "endDate": "Present", "description": "• Built a job tracker with AI resume matching" }
 
 Before finalizing, check every experience and education entry has startDate,
 endDate, and description populated (using "" only when truly absent from the

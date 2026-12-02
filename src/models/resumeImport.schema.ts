@@ -46,6 +46,21 @@ export const ImportCertificationSchema = z.object({
   confidence,
 });
 
+export const ImportProjectSchema = z.object({
+  name: z.string(),
+  role: z.string().optional(),
+  url: z.string().optional(),
+  // One string, as written ("React, Node.js"); some models send an array.
+  technologies: z
+    .union([z.string(), z.array(z.string()).transform((a) => a.join(", "))])
+    .optional()
+    .catch(undefined),
+  startDate: z.string().catch(""),
+  endDate: z.string().catch(""), // "" / "Present" = ongoing
+  description: z.string().catch(""),
+  confidence,
+});
+
 // A group of related skills, optionally under a category heading.
 // Skill names are plain strings; they resolve to shared Tags on import.
 export const ImportSkillCategorySchema = z.object({
@@ -83,6 +98,9 @@ export const ResumeImportSchema = z.object({
   experience: z.array(ImportExperienceSchema).default([]),
   education: z.array(ImportEducationSchema).default([]),
   certifications: z.array(ImportCertificationSchema).default([]),
+  // Last of the entries: long verbatim bullets, and the section a truncated
+  // stream can best afford to lose.
+  projects: z.array(ImportProjectSchema).catch([]).default([]),
   // Models inconsistently return strings or objects here, keying the name as
   // name/sectionName/title/heading. Normalize per element and drop only what
   // yields no name — an array-level .catch turned one unknown shape into a
@@ -100,3 +118,4 @@ export type ImportExperience = z.infer<typeof ImportExperienceSchema>;
 export type ImportEducation = z.infer<typeof ImportEducationSchema>;
 export type ImportCertification = z.infer<typeof ImportCertificationSchema>;
 export type ImportSkills = z.infer<typeof ImportSkillsSchema>;
+export type ImportProject = z.infer<typeof ImportProjectSchema>;

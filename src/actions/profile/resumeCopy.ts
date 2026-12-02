@@ -154,6 +154,22 @@ export const copyResume = async (
             });
           }
 
+          // One at a time, not createMany: createdAt sets their order.
+          for (const p of section.projects) {
+            await tx.project.create({
+              data: {
+                resumeSectionId: newSection.id,
+                name: p.name,
+                role: p.role,
+                url: p.url,
+                technologies: p.technologies,
+                startDate: p.startDate,
+                endDate: p.endDate,
+                description: p.description,
+              },
+            });
+          }
+
           if (section.others.length > 0) {
             await tx.otherSection.createMany({
               data: section.others.map((o) => ({

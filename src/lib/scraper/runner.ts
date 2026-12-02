@@ -185,6 +185,7 @@ async function runAutomationTraced(
               },
             },
             licenseOrCertifications: true,
+            projects: { orderBy: { createdAt: "asc" } },
             skills: { include: { Tag: true } },
           },
         },

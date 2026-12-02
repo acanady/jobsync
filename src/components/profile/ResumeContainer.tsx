@@ -10,6 +10,7 @@ import SummarySectionCard from "./SummarySectionCard";
 import ExperienceCard from "./ExperienceCard";
 import EducationCard from "./EducationCard";
 import CertificationCard from "./CertificationCard";
+import ProjectCard from "./ProjectCard";
 import SkillsSectionCard from "./SkillsSectionCard";
 import { ReviewDetails } from "./ReviewDetails";
 import { useAgentChat } from "@/components/agent/AgentChatProvider";
@@ -18,6 +19,7 @@ import { ExportPdfDialog } from "./ExportPdfDialog";
 import { Sparkles } from "lucide-react";
 import {
   deleteCertification,
+  deleteProject,
   deleteSkillsSection,
   setDefaultResume,
 } from "@/actions/profile.actions";
@@ -104,6 +106,9 @@ function ResumeContainer({
   const skillsSection = ResumeSections?.find(
     (s) => s.sectionType === SectionType.SKILLS,
   );
+  const projectSection = ResumeSections?.find(
+    (s) => s.sectionType === SectionType.PROJECT,
+  );
 
   // Panel first so a failed clear can never leave the button looking dead,
   // and the review is sent either way — a conversation that would not clear
@@ -174,6 +179,21 @@ function ResumeContainer({
     const result = await deleteCertification(certificationId);
     toastActionResult(result, {
       success: "Certification has been deleted successfully",
+      onSuccess: () => router.refresh(),
+    });
+  };
+
+  const openProjectDialogForEdit = (projectId: string) => {
+    const section: ResumeSection = {
+      ...projectSection!,
+      projects: projectSection?.projects?.filter((p) => p.id === projectId),
+    };
+    resumeSectionRef.current?.openProjectDialog(section);
+  };
+  const handleDeleteProject = async (projectId: string) => {
+    const result = await deleteProject(projectId);
+    toastActionResult(result, {
+      success: "Project has been deleted successfully",
       onSuccess: () => router.refresh(),
     });
   };
@@ -280,6 +300,13 @@ function ResumeContainer({
           openDialogForEdit={openExperienceDialogForEdit}
         />
       )}
+      {projectSection?.projects?.length ? (
+        <ProjectCard
+          projectSection={projectSection}
+          openDialogForEdit={openProjectDialogForEdit}
+          onDelete={handleDeleteProject}
+        />
+      ) : null}
       {educationSection && (
         <EducationCard
           educationSection={educationSection}

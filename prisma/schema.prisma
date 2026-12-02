@@ -126,6 +126,7 @@ model ResumeSection {
   educations              Education[]
   licenseOrCertifications LicenseOrCertification[]
   others                  OtherSection[]
+  projects                Project[]
   skills                  Skill[]
   Resume                  Resume                   @relation(fields: [resumeId], references: [id])
 }
@@ -196,6 +197,21 @@ model LicenseOrCertification {
   issueDate       DateTime?
   expirationDate  DateTime?
   credentialUrl   String?
+  ResumeSection   ResumeSection? @relation(fields: [resumeSectionId], references: [id])
+  resumeSectionId String?
+}
+
+model Project {
+  id              String         @id @default(uuid())
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  name            String
+  role            String?
+  url             String?
+  technologies    String?
+  startDate       DateTime?
+  endDate         DateTime?
+  description     String
   ResumeSection   ResumeSection? @relation(fields: [resumeSectionId], references: [id])
   resumeSectionId String?
 }

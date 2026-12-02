@@ -13,6 +13,7 @@ import {
   ImportEducation,
   ImportCertification,
   ImportSkills,
+  ImportProject,
 } from "@/models/resumeImport.schema";
 import { saveContactInfoCard } from "./resumeImport/contactInfo";
 import { saveSummaryCard } from "./resumeImport/summary";
@@ -20,6 +21,7 @@ import { saveExperienceCard } from "./resumeImport/experience";
 import { saveEducationCard } from "./resumeImport/education";
 import { saveCertificationCard } from "./resumeImport/certification";
 import { saveSkillsCard } from "./resumeImport/skills";
+import { saveProjectCard } from "./resumeImport/project";
 
 export type ImportCardPayload =
   | { type: "contactInfo"; data: ImportContactInfo }
@@ -27,7 +29,8 @@ export type ImportCardPayload =
   | { type: "experience"; data: ImportExperience }
   | { type: "education"; data: ImportEducation }
   | { type: "certification"; data: ImportCertification }
-  | { type: "skills"; data: ImportSkills };
+  | { type: "skills"; data: ImportSkills }
+  | { type: "project"; data: ImportProject };
 
 export type ResolveResult =
   | { success: true; status: "saved" }
@@ -59,6 +62,9 @@ export async function resolveImportCard(
         break;
       case "skills":
         await saveSkillsCard(resumeId, user.id, card.data);
+        break;
+      case "project":
+        await saveProjectCard(resumeId, user.id, card.data);
         break;
     }
 

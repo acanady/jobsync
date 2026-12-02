@@ -29,7 +29,7 @@ vi.mock("@/lib/db", () => {
   for (const key of [
     "company", "jobTitle", "location", "jobSource", "tag", "activityType",
     "profile", "file", "resume", "contactInfo", "summary", "resumeSection",
-    "workExperience", "education", "licenseOrCertification", "otherSection",
+    "workExperience", "education", "licenseOrCertification", "otherSection", "project",
     "skill", "coverLetter", "automation", "job", "note",
     "contact", "contactRole", "jobContact", "jobStageType", "jobStage",
     "jobStageInterviewer", "jobStagePrepQuestion",

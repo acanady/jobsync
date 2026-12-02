@@ -384,6 +384,9 @@ export const clearMockProfileDataAction = async (): Promise<any> => {
     await prisma.otherSection.deleteMany({
       where: { resumeSectionId: { in: sectionIds } },
     });
+    await prisma.project.deleteMany({
+      where: { resumeSectionId: { in: sectionIds } },
+    });
     await prisma.resumeSection.deleteMany({
       where: { id: { in: sectionIds } },
     });

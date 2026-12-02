@@ -87,6 +87,19 @@ export interface LicenseOrCertification {
   credentialUrl?: string;
 }
 
+export interface Project {
+  id?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  name: string;
+  role?: string | null;
+  url?: string | null;
+  technologies?: string | null;
+  startDate?: Date | null;
+  endDate?: Date | null;
+  description: string;
+}
+
 export interface ResumeSection {
   id?: string;
   resumeId: string;
@@ -96,6 +109,7 @@ export interface ResumeSection {
   workExperiences?: WorkExperience[];
   educations?: Education[];
   licenseOrCertifications?: LicenseOrCertification[];
+  projects?: Project[];
   skills?: Skill[];
 }
 

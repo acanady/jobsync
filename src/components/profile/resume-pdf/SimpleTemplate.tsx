@@ -5,6 +5,7 @@ import { Resume, SectionType } from "@/models/profile.model";
 import { buildContactParts } from "../pdf-contact-parts";
 import type { SimpleStyles } from "./styles/simple.styles";
 import { ResumeHtmlNodes } from "./generateResumePdf";
+import { projectPdfParts } from "./projectParts";
 
 function formatDate(date: Date | undefined | null): string {
   if (!date) return "Present";
@@ -56,6 +57,9 @@ export function SimpleResumeDocument({
   );
   const certificationSection = ResumeSections?.find(
     (s) => s.sectionType === SectionType.CERTIFICATION,
+  );
+  const projectSection = ResumeSections?.find(
+    (s) => s.sectionType === SectionType.PROJECT,
   );
 
   const contactParts = buildContactParts(ContactInfo);
@@ -159,6 +163,36 @@ export function SimpleResumeDocument({
               ))}
             </View>
           )}
+
+        {/* Projects */}
+        {projectSection?.projects && projectSection.projects.length > 0 && (
+          <View>
+            <SectionHeading title={projectSection.sectionTitle} styles={styles} />
+            {projectSection.projects.map((p, i) => {
+              const { dates, technologies, linkText } = projectPdfParts(p);
+              const meta = [p.role, dates].filter(Boolean).join(" · ");
+              return (
+                <View key={p.id ?? i} style={styles.entryBlock}>
+                  <View wrap={false}>
+                    <Text style={styles.entryTitle}>{p.name}</Text>
+                    {meta ? <Text style={styles.entryMeta}>{meta}</Text> : null}
+                    {technologies ? (
+                      <Text style={styles.entryMeta}>{technologies}</Text>
+                    ) : null}
+                    {p.url ? (
+                      <Text style={styles.entryMeta}>
+                        <Link src={p.url} style={styles.link}>
+                          {linkText}
+                        </Link>
+                      </Text>
+                    ) : null}
+                  </View>
+                  {htmlNodes.projects[i]}
+                </View>
+              );
+            })}
+          </View>
+        )}
 
         {/* Education */}
         {educationSection?.educations &&

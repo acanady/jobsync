@@ -11,6 +11,7 @@ const OPTIONAL_FKS = new Set<string>([
   "Education.resumeSectionId",
   "LicenseOrCertification.resumeSectionId",
   "OtherSection.resumeSectionId",
+  "Project.resumeSectionId",
   "Job.jobSourceId",
   "Job.locationId",
   "Job.resumeId",
