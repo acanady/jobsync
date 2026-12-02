@@ -8,6 +8,75 @@ const baseResume: Resume = {
   ResumeSections: [],
 };
 
+describe("convertResumeToText - project sections", () => {
+  const projects: Resume = {
+    ...baseResume,
+    ResumeSections: [
+      {
+        id: "sec-edu",
+        resumeId: "resume-1",
+        sectionTitle: "Education",
+        sectionType: SectionType.EDUCATION,
+        educations: [
+          {
+            institution: "State University",
+            degree: "B.S.",
+            fieldOfStudy: "Computer Science",
+            startDate: new Date("2019-09-01T12:00:00Z"),
+            endDate: new Date("2023-05-01T12:00:00Z"),
+            location: { id: "l1", label: "Remote", value: "remote" } as any,
+          },
+        ],
+      },
+      {
+        id: "sec-proj",
+        resumeId: "resume-1",
+        sectionTitle: "Side Projects",
+        sectionType: SectionType.PROJECT,
+        projects: [
+          {
+            name: "JobSync",
+            technologies: "Next.js, Prisma",
+            startDate: new Date("2024-03-15T12:00:00Z"),
+            description: "<p>Built AI resume matching</p>",
+          },
+        ],
+      },
+    ],
+  };
+
+  it("includes projects under the section's own title", async () => {
+    const text = await convertResumeToText(projects);
+    expect(text).toContain("## SIDE PROJECTS");
+    expect(text).toContain("Project: JobSync");
+    expect(text).toContain("Technologies: Next.js, Prisma");
+    expect(text).toContain("Built AI resume matching");
+  });
+
+  it("puts projects ahead of education", async () => {
+    const text = await convertResumeToText(projects);
+    expect(text.indexOf("## SIDE PROJECTS")).toBeLessThan(
+      text.indexOf("## EDUCATION"),
+    );
+  });
+
+  it("leaves out an empty projects section", async () => {
+    const text = await convertResumeToText({
+      ...baseResume,
+      ResumeSections: [
+        {
+          id: "s",
+          resumeId: "resume-1",
+          sectionTitle: "Projects",
+          sectionType: SectionType.PROJECT,
+          projects: [],
+        },
+      ],
+    });
+    expect(text).not.toContain("PROJECTS");
+  });
+});
+
 describe("convertResumeToText - certification sections", () => {
   it("includes certification section with title and organization", async () => {
     const resume: Resume = {

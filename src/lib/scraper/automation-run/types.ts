@@ -55,6 +55,15 @@ export interface ResumeWithSections extends PrismaResume {
       expirationDate: Date | null;
       credentialUrl: string | null;
     }>;
+    projects?: Array<{
+      name: string;
+      role: string | null;
+      url: string | null;
+      technologies: string | null;
+      startDate: Date | null;
+      endDate: Date | null;
+      description: string;
+    }>;
     skills: Array<{
       category: string | null;
       order: number;

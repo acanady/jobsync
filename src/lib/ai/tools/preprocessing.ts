@@ -13,6 +13,7 @@ import {
   SectionType,
   WorkExperience,
 } from "@/models/profile.model";
+import { formatProjectsForAi } from "./projectsText";
 import {
   removeHtmlTags,
   normalizeWhitespace,
@@ -183,9 +184,10 @@ export const convertResumeToText = (resume: Resume): Promise<string> => {
       [SectionType.SUMMARY]: 0,
       [SectionType.SKILLS]: 1,
       [SectionType.EXPERIENCE]: 2,
-      [SectionType.EDUCATION]: 3,
-      [SectionType.CERTIFICATION]: 4,
-      [SectionType.LICENSE]: 5,
+      [SectionType.PROJECT]: 3,
+      [SectionType.EDUCATION]: 4,
+      [SectionType.CERTIFICATION]: 5,
+      [SectionType.LICENSE]: 6,
     };
 
     const formatResumeSections = (sections?: ResumeSection[]) => {
@@ -209,6 +211,12 @@ export const convertResumeToText = (resume: Resume): Promise<string> => {
             case SectionType.EDUCATION: {
               const content = formatEducation(section.educations);
               return content ? `## EDUCATION\n${content}` : "";
+            }
+            case SectionType.PROJECT: {
+              const content = formatProjectsForAi(section.projects);
+              return content
+                ? `## ${section.sectionTitle.toUpperCase()}\n${content}`
+                : "";
             }
             case SectionType.CERTIFICATION:
             case SectionType.LICENSE: {

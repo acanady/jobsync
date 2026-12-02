@@ -15,6 +15,7 @@ export type ResumeHtmlNodes = {
   summary: React.ReactElement[];
   experiences: React.ReactElement[][];
   educations: React.ReactElement[][];
+  projects: React.ReactElement[][];
 };
 
 // Parse HTML on the main thread before entering react-pdf's rendering context
@@ -32,7 +33,15 @@ function buildHtmlNodes(
     (s) => s.sectionType === SectionType.EDUCATION,
   );
 
+  const projectSection = resume.ResumeSections?.find(
+    (s) => s.sectionType === SectionType.PROJECT,
+  );
+
   return {
+    projects:
+      projectSection?.projects?.map((p) =>
+        p.description ? htmlToPdfNodes(p.description, htmlStyles) : [],
+      ) ?? [],
     summary: summarySection?.summary?.content
       ? htmlToPdfNodes(summarySection.summary.content, htmlStyles)
       : [],

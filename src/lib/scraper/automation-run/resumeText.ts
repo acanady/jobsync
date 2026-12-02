@@ -1,4 +1,5 @@
 import { removeHtmlTags } from "@/lib/ai";
+import { formatProjectsForAi } from "@/lib/ai/tools/projectsText";
 import type { ResumeWithSections } from "./types";
 
 export function extractResumeSkills(resume: ResumeWithSections): string[] {
@@ -48,6 +49,10 @@ export async function convertResumeForMatch(
           "",
         );
       }
+    }
+
+    if (section.sectionType === "project" && section.projects?.length) {
+      parts.push("## PROJECTS", formatProjectsForAi(section.projects), "");
     }
 
     if (section.sectionType === "education" && section.educations.length > 0) {

@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import { Resume, ResumeSection, SectionType } from "@/models/profile.model";
 import type { ProfessionalStyles } from "./styles/professional.styles";
 import { ResumeHtmlNodes } from "./generateResumePdf";
+import { projectPdfParts } from "./projectParts";
 
 function formatDate(date: Date | undefined | null): string {
   if (!date) return "Present";
@@ -98,6 +99,9 @@ export function ProfessionalResumeDocument({
   const educationSection = ResumeSections?.find(
     (sec) => sec.sectionType === SectionType.EDUCATION,
   );
+  const projectSection = ResumeSections?.find(
+    (sec) => sec.sectionType === SectionType.PROJECT,
+  );
 
   // All sections that render in the two-column area (right column)
   const certLikeSections = ResumeSections?.filter((sec) =>
@@ -106,7 +110,7 @@ export function ProfessionalResumeDocument({
 
   // Sections that don't fit the standard categories — rendered as experience-like blocks
   const otherSections = ResumeSections?.filter((sec) =>
-    [SectionType.COURSE, SectionType.PROJECT, SectionType.OTHER].includes(sec.sectionType),
+    [SectionType.COURSE, SectionType.OTHER].includes(sec.sectionType),
   ) ?? [];
 
   const hasContact = !!(
@@ -251,7 +255,37 @@ export function ProfessionalResumeDocument({
             </View>
           )}
 
-        {/* Other sections with work-experience-like entries (PROJECT, COURSE, OTHER) */}
+        {/* Projects */}
+        {projectSection?.projects && projectSection.projects.length > 0 && (
+          <View>
+            <SectionHeading title={projectSection.sectionTitle} s={s} />
+            {projectSection.projects.map((p, i) => {
+              const { dates, technologies, linkText } = projectPdfParts(p);
+              const meta = [p.role, technologies].filter(Boolean).join(" · ");
+              return (
+                <View key={p.id ?? i} style={s.entryBlock}>
+                  <View wrap={false}>
+                    <View style={s.entryHeaderRow}>
+                      <Text style={s.entryTitle}>{p.name}</Text>
+                      {dates ? <Text style={s.entryDate}>{dates}</Text> : null}
+                    </View>
+                    {meta ? <Text style={s.entryMeta}>{meta}</Text> : null}
+                    {p.url ? (
+                      <Text style={s.entryMeta}>
+                        <Link src={p.url} style={s.link}>
+                          {linkText}
+                        </Link>
+                      </Text>
+                    ) : null}
+                  </View>
+                  {htmlNodes.projects[i]}
+                </View>
+              );
+            })}
+          </View>
+        )}
+
+        {/* Other sections with work-experience-like entries (COURSE, OTHER) */}
         {otherSections.map((sec) => {
           if (sec.workExperiences && sec.workExperiences.length > 0) {
             return (
