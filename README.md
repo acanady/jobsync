@@ -107,6 +107,32 @@ The same two commands work in PowerShell on Windows. (Upstream's `deploy.sh` / `
 
 >Note: If you are updating in a homelab environment, edit `NEXTAUTH_URL` in your `.env` file to use your server IP address instead of `localhost`. See `.env.example` for the expected format.
 
+### Staying on this fork
+
+Your install runs this fork's code only while all three of these hold:
+
+- **Git pulls from the fork.** A clone of `acanady/jobsync` starts on the fork's `acanady-dev` branch with `origin` pointing at the fork, so `git pull` is safe. Check with `git remote -v` and `git status -sb`: `origin` should be `acanady/jobsync` and your branch should track `origin/acanady-dev`. Never run `git pull` against `Gsync/jobsync`, and never check out `main`: the fork's `main` only mirrors upstream and has none of this fork's features.
+- **Docker builds from your checkout.** `docker-compose.override.yml` builds the image locally (`jobsync-local`) with `pull_policy: build`, so `docker compose pull` or `docker compose up` can never swap in upstream's prebuilt `ghcr.io/gsync/jobsync` image. Keep that file, and don't run Compose with `-f docker-compose.yml` alone: either way Compose skips the override and runs upstream's image, without this fork's features.
+- **Upstream's scripts and instructions stay unused.** `deploy.sh` / `deploy.ps1` and upstream's own README check out and pull upstream's `main`. Update only with the two commands above.
+
+The in-app **Update available** notice (profile menu → Support) follows this fork: it appears when `acanady-dev` has commits newer than the image you are running, and links to them.
+
+#### Bringing in upstream changes on purpose
+
+To merge upstream's latest work into the fork (maintainers only), add upstream as a fetch-only remote, merge it into your branch, test, then push to the fork:
+
+```sh
+git remote add upstream https://github.com/Gsync/jobsync.git
+git remote set-url --push upstream DISABLED   # can fetch, can never push
+git fetch upstream
+git merge upstream/main          # on acanady-dev; resolve any conflicts
+npm test                         # confirm nothing broke
+git push origin HEAD:acanady-dev
+docker compose up -d --build
+```
+
+Keep `docker-compose.yml` identical to upstream's so these merges stay clean. This fork's changes to Compose belong in `docker-compose.override.yml`.
+
 ## Features in Detail
 
 ### AI Assistant (In-App Chat)
