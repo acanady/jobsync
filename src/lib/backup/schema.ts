@@ -155,6 +155,20 @@ const OtherSection = z.object({
   resumeSectionId: optId,
 });
 
+const Project = z.object({
+  id,
+  createdAt: dt,
+  updatedAt: dt,
+  name: str,
+  role: optStr,
+  url: optStr,
+  technologies: optStr,
+  startDate: optDt,
+  endDate: optDt,
+  description: str,
+  resumeSectionId: optId,
+});
+
 const Skill = z.object({
   id,
   createdAt: dt,
@@ -383,6 +397,7 @@ export const BackupDataSchema = z.object({
   Education: group(Education),
   LicenseOrCertification: group(LicenseOrCertification),
   OtherSection: group(OtherSection),
+  Project: group(Project),
   Skill: group(Skill),
   CoverLetter: group(CoverLetter),
   Automation: group(Automation),

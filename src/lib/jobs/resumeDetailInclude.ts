@@ -23,6 +23,7 @@ export const resumeDetailInclude = {
         },
       },
       licenseOrCertifications: true,
+      projects: { orderBy: { createdAt: "asc" } },
       skills: { include: { Tag: true } },
     },
   },

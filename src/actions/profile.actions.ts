@@ -40,6 +40,8 @@ export {
   deleteCertification,
 } from "./profile/certification";
 
+export { addProject, updateProject, deleteProject } from "./profile/project";
+
 export {
   addSkillsSection,
   updateSkillsSection,

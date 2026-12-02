@@ -21,6 +21,7 @@ vi.mock("@prisma/client", () => {
     education: { createMany: vi.fn() },
     licenseOrCertification: { createMany: vi.fn() },
     otherSection: { createMany: vi.fn() },
+    project: { create: vi.fn() },
     skill: { createMany: vi.fn() },
     $transaction: vi.fn(),
   };
@@ -115,6 +116,7 @@ describe("copyResume", () => {
         educations: [],
         licenseOrCertifications: [],
         others: [],
+        projects: [],
         skills: [],
       },
       {
@@ -136,6 +138,7 @@ describe("copyResume", () => {
         educations: [],
         licenseOrCertifications: [],
         others: [],
+        projects: [],
         skills: [],
       },
     ],
@@ -211,6 +214,62 @@ describe("copyResume", () => {
         description: "<p>Work</p>",
       },
     ]);
+  });
+
+  it("clones projects one by one, in their saved order", async () => {
+    const project = (id: string, name: string) => ({
+      id,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      resumeSectionId: "section-3",
+      name,
+      role: "Solo developer",
+      url: "https://github.com/me/x",
+      technologies: "Go",
+      startDate: new Date("2023-01-01"),
+      endDate: null,
+      description: "<p>Built it</p>",
+    });
+    (prisma.resume.findUnique as any).mockResolvedValue({
+      ...source,
+      ResumeSections: [
+        ...source.ResumeSections,
+        {
+          id: "section-3",
+          sectionTitle: "Projects",
+          sectionType: "project",
+          summary: null,
+          workExperiences: [],
+          educations: [],
+          licenseOrCertifications: [],
+          others: [],
+          projects: [project("p-1", "First"), project("p-2", "Second")],
+          skills: [],
+        },
+      ],
+    });
+
+    // beforeEach queued ids for the first two sections.
+    (prisma.resumeSection.create as any).mockResolvedValueOnce({
+      id: "new-section-3",
+    });
+
+    await copyResume("resume-1", "Backend Resume (Copy)");
+
+    const calls = (prisma.project.create as any).mock.calls.map(
+      (c: any) => c[0].data,
+    );
+    expect(calls.map((d: any) => d.name)).toEqual(["First", "Second"]);
+    expect(calls[0]).toEqual({
+      resumeSectionId: "new-section-3",
+      name: "First",
+      role: "Solo developer",
+      url: "https://github.com/me/x",
+      technologies: "Go",
+      startDate: new Date("2023-01-01"),
+      endDate: null,
+      description: "<p>Built it</p>",
+    });
   });
 
   it("runs every write inside one transaction", async () => {

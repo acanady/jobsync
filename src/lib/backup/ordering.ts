@@ -19,6 +19,7 @@ export type BackupModel =
   | "Education"
   | "LicenseOrCertification"
   | "OtherSection"
+  | "Project"
   | "Skill"
   | "CoverLetter"
   | "Automation"
@@ -112,6 +113,11 @@ export const MODEL_SPECS: Record<BackupModel, ModelSpec> = {
   },
   OtherSection: {
     delegate: "otherSection",
+    fks: { resumeSectionId: "ResumeSection" },
+    scope: bySection,
+  },
+  Project: {
+    delegate: "project",
     fks: { resumeSectionId: "ResumeSection" },
     scope: bySection,
   },
@@ -232,6 +238,7 @@ export const INSERT_ORDER: BackupModel[] = [
   "Education",
   "LicenseOrCertification",
   "OtherSection",
+  "Project",
   "Skill",
   "CoverLetter",
   "Automation",
